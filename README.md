@@ -96,9 +96,12 @@ tidaline/
 │
 ├── DataModel.md                        # Full data model documentation
 ├── PORTS_PIPELINE_RUNBOOK.md           # Ports pipeline ops runbook
+├── docs/
+│   └── architecture.svg                # Architecture diagram
 ├── Dockerfile                          # Airflow image with Spark + Hive jars
 ├── docker-compose.yml                  # Airflow cluster compose
-└── docker-compose.spark.yml            # Spark cluster compose (reference)
+├── docker-compose.spark.yml            # Spark containers for the streaming and archive jobs
+└── requirements.txt                    # Airflow provider packages for the image
 ```
 
 ---
@@ -116,10 +119,10 @@ tidaline/
 ## Data Layers
 
 ### Bronze
-Raw data as-is from source, with two metadata columns added to every table:
+Raw data as-is from source, with metadata columns added to every table:
 
-- `data_source` — origin identifier
-- `ingestion_timestamp` — time the record was loaded
+- `data_source` / `ingestion_timestamp` on the ports and vessel tables
+- `source_name` and `ingested_at` on the seismic ODS rows, alongside the Debezium event timestamp
 
 Ports and vessel files are stored as partitioned CSV in HDFS (`/lake/bronze/ports/`, `/bronze/vessels/`). Seismic events land in Snowflake ODS via the Kafka stream.
 
@@ -213,9 +216,9 @@ Quick-start summary:
 
 ```bash
 # 1. Start all three clusters
-docker compose -f docker-compose.yml up -d          # Airflow
-cd bdss-cluster && docker compose up -d             # BDSS Hadoop/Spark
-cd tidaline && docker compose up -d                 # SFTP + Kafka
+docker compose -f docker-compose.yml up -d          # Airflow (this repository)
+cd /path/to/bdss-cluster && docker compose up -d    # BDSS Hadoop/Spark cluster
+cd /path/to/tidaline && docker compose up -d        # SFTP + Kafka cluster
 
 # 2. Connect networks
 docker network connect maritime-net worker4
@@ -228,6 +231,8 @@ docker cp Spark_jobs/ports_gold_ingest.py worker4:/home/user/scripts/
 
 # 4. Enable DAGs in Airflow UI → http://localhost:8080
 ```
+
+Only the Airflow compose file is in this repository. The BDSS Hadoop/Spark cluster and the Tidaline SFTP/Kafka cluster are separate containerised environments that came from the ITI courses and the team project; the runbook covers bringing them up and joining the three networks.
 
 ---
 
@@ -276,6 +281,8 @@ spark-submit archive_ods.py
 
 To run the same two jobs through `docker-compose.spark.yml`, export the same variables (or put them in a `.env` file beside the compose file) before `docker compose up`. The compose file passes them into both containers.
 
+That compose file mounts `./stream` as `/app` and runs `/app/ods_stream.py` and `/app/archive_ods.py`, while both scripts sit at the root of this repository. Put them in a `stream/` directory (or change the volume) before starting it. The archive job is behind the `batch` profile: `docker compose -f docker-compose.spark.yml --profile batch up`.
+
 ---
 
 ## Data Model
@@ -302,11 +309,11 @@ The dashboard (`PowerBi/TidaLine.pbix`) contains:
 | Layer | Technology |
 |---|---|
 | Distributed storage | Apache Hadoop HDFS 3.x (HA) |
-| Batch processing | Apache Spark 4.1.1 / PySpark |
+| Batch processing | Apache Spark 4.1.1 / PySpark in the Airflow image; the streaming and archive containers use `apache/spark:3.5.1` |
 | Table catalog | Apache Hive 4.1.0 |
 | Orchestration | Apache Airflow 3.x |
 | Streaming ingest | Apache Kafka + Debezium CDC |
 | ODS / streaming sink | Snowflake |
 | Containerization | Docker / Docker Compose |
 | BI & semantic layer | Microsoft Power BI (DAX, Power Query M) |
-| Scripting | Python 3.12 |
+| Scripting | Python 3 (Airflow base image) |
