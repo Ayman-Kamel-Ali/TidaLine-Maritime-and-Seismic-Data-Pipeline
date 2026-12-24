@@ -1,3 +1,14 @@
+> **This is a fork.** It is a fork of [Esayed4/TidaLine-Maritime-and-Seismic-Data-Pipeline](https://github.com/Esayed4/TidaLine-Maritime-and-Seismic-Data-Pipeline), a team project. The original repository is the upstream and holds the team's work; this fork exists so I can document the layer I built.
+>
+> **The layer I built: the streaming ODS and its archive.**
+>
+> - `ods_stream.py` runs PySpark Structured Streaming against the Debezium CDC topic `cdc.public.earthquakes` on Kafka, parses the Debezium payload, drops delete events, and MERGEs the change events into the `ODS_EARTHQUAKES` table in Snowflake through a staging table, keyed on `unid`.
+> - `archive_ods.py` is the batch job that reads that ODS table out of Snowflake and writes it to HDFS as a CSV archive, stamped with the archive date and load time. That archive is the hand-off point to the silver layer.
+>
+> Everything else in this repository (the batch ports and vessel pipelines, the Hive silver and gold tables, their Airflow DAGs, and the Power BI model) is my teammates' work.
+>
+> Architecture diagram: [docs/architecture.svg](docs/architecture.svg)
+
 # TidaLine — Maritime & Seismic Data Pipeline
 
 **📄 This repository includes additional documentation files alongside this README: [PORTS_PIPELINE_RUNBOOK.md](PORTS_PIPELINE_RUNBOOK.md) for full infrastructure setup and operations, and [DataModel.md](DataModel.md) for the complete schema and ERD. Read those alongside this file for the full picture.**
