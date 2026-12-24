@@ -8,6 +8,8 @@
 > Everything else in this repository (the batch ports and vessel pipelines, the Hive silver and gold tables, their Airflow DAGs, and the Power BI model) is my teammates' work.
 >
 > Architecture diagram: [docs/architecture.svg](docs/architecture.svg)
+>
+> **Credentials removed, 24 December 2026.** The Snowflake account URL, user, password and role that were hardcoded in `ods_stream.py` and `archive_ods.py` were taken out of the code that day. Both jobs now read them from environment variables; the variables are listed under [Snowflake connection settings](#snowflake-connection-settings).
 
 # TidaLine — Maritime & Seismic Data Pipeline
 
@@ -245,6 +247,28 @@ storage:
 
 hdfs:
   bronze_vessels_base_path: /bronze/vessels
+```
+
+### Snowflake connection settings
+
+`ods_stream.py` and `archive_ods.py` read the Snowflake connection from environment variables, so no credentials are stored in the repository. Both scripts stop with a message naming any missing variable before they open a connection.
+
+| Variable | Required | Default |
+|---|---|---|
+| `SNOWFLAKE_URL` | yes | none |
+| `SNOWFLAKE_USER` | yes | none |
+| `SNOWFLAKE_PASSWORD` | yes | none |
+| `SNOWFLAKE_DATABASE` | no | `TIDALINE_DB` |
+| `SNOWFLAKE_SCHEMA` | no | `PUBLIC` |
+| `SNOWFLAKE_WAREHOUSE` | no | `TIDALINE_WH` |
+| `SNOWFLAKE_ROLE` | no | `ACCOUNTADMIN` |
+
+```bash
+export SNOWFLAKE_URL="<account>.snowflakecomputing.com"
+export SNOWFLAKE_USER="<user>"
+export SNOWFLAKE_PASSWORD="<password>"
+spark-submit ods_stream.py
+spark-submit archive_ods.py
 ```
 
 ---
