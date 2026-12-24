@@ -261,15 +261,20 @@ hdfs:
 | `SNOWFLAKE_DATABASE` | no | `TIDALINE_DB` |
 | `SNOWFLAKE_SCHEMA` | no | `PUBLIC` |
 | `SNOWFLAKE_WAREHOUSE` | no | `TIDALINE_WH` |
-| `SNOWFLAKE_ROLE` | no | `ACCOUNTADMIN` |
+| `SNOWFLAKE_ROLE` | yes | none |
+
+The role should carry only the privileges these two jobs need: read and write on the ODS tables, and usage of the warehouse. `ACCOUNTADMIN` is not needed and should not be used.
 
 ```bash
 export SNOWFLAKE_URL="<account>.snowflakecomputing.com"
 export SNOWFLAKE_USER="<user>"
 export SNOWFLAKE_PASSWORD="<password>"
+export SNOWFLAKE_ROLE="<role>"
 spark-submit ods_stream.py
 spark-submit archive_ods.py
 ```
+
+To run the same two jobs through `docker-compose.spark.yml`, export the same variables (or put them in a `.env` file beside the compose file) before `docker compose up`. The compose file passes them into both containers.
 
 ---
 
