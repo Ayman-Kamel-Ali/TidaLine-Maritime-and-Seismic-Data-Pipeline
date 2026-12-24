@@ -9,7 +9,12 @@ spark = SparkSession.builder \
 
 spark.sparkContext.setLogLevel("WARN")
 
-REQUIRED_ENV = ("SNOWFLAKE_URL", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD")
+REQUIRED_ENV = (
+    "SNOWFLAKE_URL",
+    "SNOWFLAKE_USER",
+    "SNOWFLAKE_PASSWORD",
+    "SNOWFLAKE_ROLE",
+)
 missing = [name for name in REQUIRED_ENV if not os.environ.get(name)]
 if missing:
     raise SystemExit(
@@ -23,7 +28,7 @@ sfOptions = {
     "sfDatabase": os.environ.get("SNOWFLAKE_DATABASE", "TIDALINE_DB"),
     "sfSchema": os.environ.get("SNOWFLAKE_SCHEMA", "PUBLIC"),
     "sfWarehouse": os.environ.get("SNOWFLAKE_WAREHOUSE", "TIDALINE_WH"),
-    "sfRole": os.environ.get("SNOWFLAKE_ROLE", "ACCOUNTADMIN"),
+    "sfRole": os.environ["SNOWFLAKE_ROLE"],
 }
 
 print("Extracting data from Snowflake ODS...")
