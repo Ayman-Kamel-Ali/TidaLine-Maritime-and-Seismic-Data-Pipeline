@@ -1,3 +1,5 @@
+import os
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import current_date, lit, current_timestamp
 
@@ -7,14 +9,21 @@ spark = SparkSession.builder \
 
 spark.sparkContext.setLogLevel("WARN")
 
+REQUIRED_ENV = ("SNOWFLAKE_URL", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD")
+missing = [name for name in REQUIRED_ENV if not os.environ.get(name)]
+if missing:
+    raise SystemExit(
+        "Missing required environment variables: " + ", ".join(missing)
+    )
+
 sfOptions = {
-    "sfURL": "odaycog-ge22071.snowflakecomputing.com",
-    "sfUser": "AYMAN",
-    "sfPassword": "ayman@Snowflake1",
-    "sfDatabase": "TIDALINE_DB",
-    "sfSchema": "PUBLIC",
-    "sfWarehouse": "TIDALINE_WH",
-    "sfRole": "ACCOUNTADMIN"
+    "sfURL": os.environ["SNOWFLAKE_URL"],
+    "sfUser": os.environ["SNOWFLAKE_USER"],
+    "sfPassword": os.environ["SNOWFLAKE_PASSWORD"],
+    "sfDatabase": os.environ.get("SNOWFLAKE_DATABASE", "TIDALINE_DB"),
+    "sfSchema": os.environ.get("SNOWFLAKE_SCHEMA", "PUBLIC"),
+    "sfWarehouse": os.environ.get("SNOWFLAKE_WAREHOUSE", "TIDALINE_WH"),
+    "sfRole": os.environ.get("SNOWFLAKE_ROLE", "ACCOUNTADMIN"),
 }
 
 print("Extracting data from Snowflake ODS...")
