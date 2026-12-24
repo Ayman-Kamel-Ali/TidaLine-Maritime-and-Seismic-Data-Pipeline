@@ -11,6 +11,16 @@ services:
       /opt/spark/bin/spark-submit 
       --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,net.snowflake:spark-snowflake_2.12:3.0.0,net.snowflake:snowflake-jdbc:3.14.5 
       /app/ods_stream.py
+    environment:
+      # Snowflake connection, taken from the host environment or a .env file
+      # beside this compose file. The first four are required.
+      - SNOWFLAKE_URL
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - SNOWFLAKE_ROLE
+      - SNOWFLAKE_DATABASE
+      - SNOWFLAKE_SCHEMA
+      - SNOWFLAKE_WAREHOUSE
     restart: unless-stopped
     networks:
       - shared-network
@@ -25,6 +35,16 @@ services:
       /opt/spark/bin/spark-submit 
       --packages net.snowflake:spark-snowflake_2.12:3.0.0,net.snowflake:snowflake-jdbc:3.14.5 
       /app/archive_ods.py
+    environment:
+      # Snowflake connection, taken from the host environment or a .env file
+      # beside this compose file. The first four are required.
+      - SNOWFLAKE_URL
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - SNOWFLAKE_ROLE
+      - SNOWFLAKE_DATABASE
+      - SNOWFLAKE_SCHEMA
+      - SNOWFLAKE_WAREHOUSE
     profiles:
       - batch     
     networks:
